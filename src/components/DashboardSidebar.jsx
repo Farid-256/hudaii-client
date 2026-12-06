@@ -37,7 +37,7 @@ const DashboardSidebar = () => {
 
     return (
         <div>
-            <aside className="w-64 bg-white border-r border-gray-200 p-5 hidden md:block min-h-screen">
+            <aside className="w-64 bg-white border-r border-gray-200 p-5 hidden md:block min-h-screen sticky top-0 z-50">
                 <h2 className="text-2xl font-bold text-gray-800 mb-8">Dashboard</h2>
                 
                 <nav className="flex flex-col gap-4">

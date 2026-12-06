@@ -152,6 +152,51 @@ const UserPage = () => {
         fetchComment()
     }, [baseUrl])
 
+    const handleDelete = async (id) => {
+        const confirmDelete = window.confirm('Are you sure you want to delete this comment')
+        if (!confirmDelete) return
+
+        try {
+            const res = await fetch(`${baseUrl}/api/deleteComments/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-type': 'application/json'
+                }
+            })
+            const data = await res.json()
+
+            if (data.deletedCount > 0) {
+                toast.success('Comment deleted successfully!')
+            } else {
+                toast.error('Failed to delete comment')
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const handleDeletePost = async (id) => {
+        const confirmDeletePost = window.confirm('Are you sure you want to delete this post')
+        if (!confirmDeletePost) return
+
+        try {
+            const res = await fetch(`${baseUrl}/api/deletePosts/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-type': 'application/json'
+                }
+            })
+            const data = await res.json()
+            if(data.deletedCount > 0){
+                toast.success('Post deleted successfully!')
+            }else{
+                toast.error('Failed to delete post')
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
     return (
         <div className="max-w-2xl mx-auto sticky top-0 bg-gray-50 z-10 pb-4">
             <h1 className="text-2xl font-bold text-gray-800 mb-6">My Feed</h1>
@@ -170,7 +215,7 @@ const UserPage = () => {
                     {/* Image Upload */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Ticket Image <span className="text-red-500">*</span>
+                            Post Image <span className="text-red-500">*</span>
                         </label>
                         <div
                             className={`border-2 border-dashed rounded-lg p-6 text-center transition cursor-pointer
@@ -232,16 +277,30 @@ const UserPage = () => {
 
                             {/* Header: Avatar & Date */}
                             <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold">
+                                <div className="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold shrink-0">
                                     U
                                 </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-800">User</h3>
-                                    <p className="text-xs text-gray-500">
-                                        {singlePost.createdAt ? new Date(singlePost.createdAt).toLocaleDateString() : 'Just now'}
-                                    </p>
+
+                                <div className="flex-1 flex justify-between items-center">
+                                    <div>
+                                        <h3 className="font-semibold text-gray-800">User</h3>
+                                        <p className="text-xs text-gray-500">
+                                            {singlePost.createdAt ? new Date(singlePost.createdAt).toLocaleDateString() : 'Just now'}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex gap-3">
+                                        <button className="font-bold text-blue-600 cursor-pointer">Edit</button>
+                                        <button onClick={() => handleDeletePost(singlePost._id)} className="font-bold text-red-600 cursor-pointer">Delete</button>
+                                    </div>
                                 </div>
                             </div>
+
+
+
+
+
+
 
                             {/* Post Text Content */}
                             <p className="text-gray-800 whitespace-pre-wrap">{singlePost.content}</p>
@@ -267,18 +326,24 @@ const UserPage = () => {
                             {/* Show Comments */}
                             <div className="mt-3 space-y-1">
                                 {comments.map((item, index) => (
-                                    <p
-                                        key={item._id || index}
-                                        className="text-sm text-gray-700 bg-gray-50 px-3 py-1.5 rounded-lg"
-                                    >
-                                        {item.comment}
-                                    </p>
+                                    <div key={item._id || index}
+                                        className="text-sm text-gray-700 bg-gray-50 px-3 py-1.5 rounded-lg">
+                                        <h3 className="flex justify-between px-1">
+                                            {item.comment}
+                                            <div className="flex gap-3">
+                                                <button className="font-bold text-blue-600 cursor-pointer">Edit</button>
+
+                                                <button onClick={() => handleDelete(item._id)} className="font-bold text-red-600 cursor-pointer">Delete</button>
+                                            </div>
+                                        </h3>
+
+                                    </div>
                                 ))}
                             </div>
 
                             {/* comment */}
                             <form onSubmit={handleComment}>
-                                <div>
+                                <div className="">
                                     <textarea
                                         name="comment"
                                         placeholder="Comment"

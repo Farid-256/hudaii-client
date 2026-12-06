@@ -29,7 +29,7 @@ const Navbar = () => {
     return (
         <>
             {/* Main Navbar */}
-            <section className="flex items-center justify-between px-5 md:px-10 lg:px-20 py-5 border-b border-amber-300 bg-amber-50 relative z-50">
+            <section className="flex items-center justify-between px-5 md:px-10 lg:px-20 py-5 border-b border-amber-300 bg-amber-50 sticky top-0 z-50">
 
                 {/* Logo */}
                 <div>
