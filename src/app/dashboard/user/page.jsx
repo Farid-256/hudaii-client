@@ -11,6 +11,8 @@ const UserPage = () => {
     const [imagePreview, setImagePreview] = useState(null);
     const [imageUrl, setImageUrl] = useState('');
     const fileInputRef = useRef(null);
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+    const [comments, setComments] = useState([])
 
     // Image upload to imgbb
     const handleImageUpload = async (e) => {
@@ -70,7 +72,7 @@ const UserPage = () => {
         }
 
         try {
-            const res = await fetch('http://localhost:5000/api/posts', {
+            const res = await fetch(`${baseUrl}/api/posts`, {
                 method: 'POST',
                 headers: {
                     'Content-type': 'application/json'
@@ -94,10 +96,39 @@ const UserPage = () => {
         }
     }
 
+    const handleComment = async (e) => {
+        e.preventDefault()
+        const formData = new FormData(e.currentTarget)
+        const postComment = Object.fromEntries(formData.entries())
+
+        const commentSubmit = {
+            comment: postComment.comment
+        }
+
+        try {
+            const res = await fetch(`${baseUrl}/api/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-type': 'application/json'
+                },
+                body: JSON.stringify(commentSubmit)
+            })
+            const data = await res.json()
+
+            if (data.insertedId) {
+                toast.success('Comment added successfully')
+                e.target.reset()
+            }
+        } catch (error) {
+            console.error(error)
+        }
+
+    }
+
     useEffect(() => {
         const fetchPost = async () => {
             try {
-                const res = await fetch('http://localhost:5000/api/posts')
+                const res = await fetch(`${baseUrl}/api/posts`)
                 const data = await res.json()
                 setPost(data)
 
@@ -106,7 +137,20 @@ const UserPage = () => {
             }
         }
         fetchPost()
-    }, [])
+    }, [baseUrl])
+
+    useEffect(() => {
+        const fetchComment = async () => {
+            try {
+                const res = await fetch(`${baseUrl}/api/comments`)
+                const data = await res.json()
+                setComments(data)
+            } catch (error) {
+                console.error(error)
+            }
+        }
+        fetchComment()
+    }, [baseUrl])
 
     return (
         <div className="max-w-2xl mx-auto sticky top-0 bg-gray-50 z-10 pb-4">
@@ -165,6 +209,7 @@ const UserPage = () => {
                                 </div>
                             )}
                         </div>
+
                     </div>
 
                     <div className="flex justify-end mt-3">
@@ -215,10 +260,48 @@ const UserPage = () => {
                                 </div>
                             )}
 
+
+
+
+
+                            {/* Show Comments */}
+                            <div className="mt-3 space-y-1">
+                                {comments.map((item, index) => (
+                                    <p
+                                        key={item._id || index}
+                                        className="text-sm text-gray-700 bg-gray-50 px-3 py-1.5 rounded-lg"
+                                    >
+                                        {item.comment}
+                                    </p>
+                                ))}
+                            </div>
+
+                            {/* comment */}
+                            <form onSubmit={handleComment}>
+                                <div>
+                                    <textarea
+                                        name="comment"
+                                        placeholder="Comment"
+                                        className="w-full p-1 my-1 border border-gray-300 rounded-lg 
+                                focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                        rows="1"
+                                        required
+                                    ></textarea>
+                                </div>
+                                <button type="submit" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors cursor-pointer">Post</button>
+                            </form>
+
+
+
+
+
+
+
                         </div>
                     ))
                 )}
             </div>
+
         </div>
     );
 };
