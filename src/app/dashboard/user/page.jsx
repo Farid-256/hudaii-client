@@ -296,12 +296,6 @@ const UserPage = () => {
                                 </div>
                             </div>
 
-
-
-
-
-
-
                             {/* Post Text Content */}
                             <p className="text-gray-800 whitespace-pre-wrap">{singlePost.content}</p>
 
@@ -318,10 +312,6 @@ const UserPage = () => {
                                     />
                                 </div>
                             )}
-
-
-
-
 
                             {/* Show Comments */}
                             <div className="mt-3 space-y-1">
@@ -355,11 +345,6 @@ const UserPage = () => {
                                 </div>
                                 <button type="submit" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors cursor-pointer">Post</button>
                             </form>
-
-
-
-
-
 
 
                         </div>
