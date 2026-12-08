@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { FaCloudUploadAlt, FaSpinner } from "react-icons/fa";
+import { PiDotsThreeOutlineFill } from "react-icons/pi";
 import { toast } from "react-toastify";
 
 const UserPage = () => {
@@ -13,6 +14,7 @@ const UserPage = () => {
     const fileInputRef = useRef(null);
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
     const [comments, setComments] = useState([])
+    const [open, setOpen] = useState(false)
 
     // Image upload to imgbb
     const handleImageUpload = async (e) => {
@@ -187,14 +189,18 @@ const UserPage = () => {
                 }
             })
             const data = await res.json()
-            if(data.deletedCount > 0){
+            if (data.deletedCount > 0) {
                 toast.success('Post deleted successfully!')
-            }else{
+            } else {
                 toast.error('Failed to delete post')
             }
         } catch (error) {
             console.error(error)
         }
+    }
+
+    const handleManu = () => {
+        setOpen(!open)
     }
 
     return (
@@ -289,9 +295,41 @@ const UserPage = () => {
                                         </p>
                                     </div>
 
-                                    <div className="flex gap-3">
-                                        <button className="font-bold text-blue-600 cursor-pointer">Edit</button>
-                                        <button onClick={() => handleDeletePost(singlePost._id)} className="font-bold text-red-600 cursor-pointer">Delete</button>
+                                    <div className="relative flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleManu}
+                                            aria-label="More options"
+                                            className="p-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-full transition cursor-pointer"
+                                        >
+                                            <PiDotsThreeOutlineFill className="text-lg" />
+                                        </button>
+
+                                        {open && (
+                                            <div className="absolute right-0 top-10 z-20 w-28 bg-white border border-gray-200 rounded-lg shadow-lg py-1.5 flex flex-col gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setOpen(false);
+                                                        // এখানে তোর Edit ফাংশন কল করবি
+                                                    }}
+                                                    className="w-full text-left px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                                                >
+                                                    Edit
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setOpen(false);
+                                                        handleDeletePost(singlePost._id);
+                                                    }}
+                                                    className="w-full text-left px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
